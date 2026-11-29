@@ -1,0 +1,111 @@
+---
+title: "Mon portfolio, sans écrire une seule ligne de code"
+highlight: sans écrire une seule ligne de code
+accroche: Mon portfolio sans code
+description: "Trois jours pour monter ce site sans écrire une ligne de code : mon nouveau rôle, ce qui m'a manqué et ce que ça change dans ma classe."
+date: 2026-11-29
+section: ia
+related: [projets, enseignement]
+image: /carnet/portfolio-sans-code/og.jpg
+thumb: /carnet/portfolio-sans-code/vignette-16x10.webp
+---
+
+La première version du site sur lequel vous êtes a été réalisée en trois jours, et je n'en ai pas écrit une seule ligne de code. À la fin de mon [article sur la refonte du site de TIM](/carnet/projets/nouveau-site-tim), je me demandais jusqu'où je pourrais aller si je déléguais toute la programmation à l'IA. Pour ce premier projet, j'avais volontairement gardé une partie du développement, surtout parce que j'aime encore beaucoup programmer.
+
+Cette fois, je me suis lancé un défi simple, du moins sur papier : réaliser mon portfolio sans jamais intervenir directement dans le code. Peu importe la complexité de ce que je voulais obtenir, je devais passer par Claude Code et lui communiquer mes intentions avec des prompts. Je voulais voir jusqu'où je pouvais aller, et surtout ce que deviendrait mon rôle dans un projet web sans la programmation.
+
+<Photo
+  src="/carnet/portfolio-sans-code/accueil.webp"
+  alt="Accueil du portfolio : le titre « Dans la tête de Matt » à gauche, et à droite un cerveau formé de milliers de points noirs, avec un halo vert-jaune et l'étiquette « En train de créer : une expérience »."
+  width={1600}
+  height={900}
+  caption="L'accueil du portfolio, avec un cerveau en nuage de points."
+  wide
+/>
+
+## Préparer le terrain
+
+Avant de demander quoi que ce soit à l'IA, j'ai créé deux skills : une pour la direction créative d'expériences web, l'autre pour le développement web créatif. Une skill est un ensemble d'instructions et de connaissances que Claude utilise quand il réalise une tâche précise, ce qui m'évitait de lui rappeler sans cesse mes attentes et mes bonnes pratiques. Pour les construire, je me suis fait aider par l'IA, notamment pour les bonnes pratiques d'expériences interactives avec Three.js. J'aimais l'idée d'utiliser l'IA pour mieux préparer l'IA à travailler avec moi.
+
+## Une direction créative qui part de moi
+
+Je voulais déléguer toute la programmation, mais pas le concept. J'avais une idée assez précise : un fil conducteur qui présenterait les différentes facettes de ma personnalité, professionnelle comme personnelle. Une seule matière traverse le site, des milliers de points qui se dispersent et se regroupent pour former un cerveau pour l'introduction, des noyaux sur une ligne du temps pour mes projets, un tableau de classe pour l'enseignement et une console de jeux vidéo pour mes loisirs. C'est la transformation de cette matière qui relie les sections entre elles. Pour aider Claude à comprendre l'univers visuel que j'avais en tête, je lui ai fourni des références graphiques, des exemples d'éléments 3D en mouvement et des sites primés sur The FWA.
+
+<Gallery
+  caption="Au défilement, le tableau de classe se défait en poussière, puis devient une console de jeux vidéo."
+  items={[
+    { src: '/carnet/portfolio-sans-code/forme-tableau.webp', alt: "La section Enseignement : un tableau de classe dessiné en points, avec trois rangées de pupitres en dessous." },
+    { src: '/carnet/portfolio-sans-code/forme-transition.webp', alt: "Les mêmes points en pleine transformation : le tableau s'est dissous en un nuage de poussière." },
+    { src: '/carnet/portfolio-sans-code/forme-console.webp', alt: "La section Recharge : les points forment maintenant une console de jeu portable, avec ses joysticks et ses boutons." },
+  ]}
+/>
+
+D'habitude, j'aurais passé beaucoup de temps à chercher comment réaliser un effet comme celui-là, à faire des essais et à ajuster mes paramètres. Cette fois, je pouvais me concentrer sur le comportement des particules : est-ce que le mouvement est assez naturel, et est-ce qu'il apporte vraiment quelque chose à l'expérience? Je voulais par exemple que les transformations suivent le défilement, pour que les particules s'arrêtent à mi-chemin si on arrête de défiler. Je voulais aussi que chaque point parte avec un léger retard aléatoire, pour un mouvement plus organique. Dans le shader généré par Claude, en version simplifiée, le principe tient en quelques lignes :
+
+```glsl
+// uProgress suit le défilement (0 à 1).
+// aSeed.x : retard aléatoire de chaque point (0 à 0,25).
+float local = clamp((uProgress - aSeed.x) / 0.75, 0.0, 1.0);
+vec3 pos = mix(aPosA, aPosB, ease(local));
+```
+
+## Mon nouveau rôle : diriger
+
+Le site repose sur Astro, un framework que je n'avais jamais utilisé. C'est Claude qui l'a choisi, et j'ai trouvé intéressant de voir si je pouvais mener un projet à terme sans maîtriser le framework sur lequel il repose. Pendant ces trois jours, je devais expliquer mes intentions, tester, demander des ajustements, faire des choix et parfois revenir sur certaines décisions. Quand un résultat ne me convenait pas, je devais trouver les bons mots pour expliquer pourquoi.
+
+J'ai trouvé cette partie très amusante. Claude me proposait parfois des idées auxquelles je n'aurais pas pensé, et certaines m'ont amené à revoir la structure du site. Je me suis aussi donné un deuxième défi en cours de route : que le site n'ait pas l'air d'avoir été réalisé par Claude. On commence à reconnaître les tendances visuelles et les compositions du contenu généré par l'IA, et je voulais que mon portfolio me ressemble, même si j'utilisais les mêmes outils que tout le monde.
+
+Dans l'historique du dépôt Git, Claude est coauteur de tous les commits, sauf de deux fusions de branches. Ce que j'ai produit directement se résume à certaines images et aux textes, que j'ai écrits en très grande partie, avec l'aide de Claude pour le français et la structure. Pourtant, j'ai été impliqué dans la création du site du début à la fin. C'est la nature de mon travail qui a changé, et j'ai l'impression que ce rôle de direction prendra une place centrale dans notre métier.
+
+<Photo
+  src="/carnet/portfolio-sans-code/section-ia.webp"
+  alt="La section IA de l'accueil : un réseau de neurones en points, avec un chemin surligné en vert-jaune. À gauche, les outils : Claude Code, Codex, Figma Make."
+  width={1600}
+  height={900}
+  caption="La section IA de l'accueil, avec les outils que j'utilise."
+/>
+
+## Est-ce qu'on peut encore apprendre sans programmer?
+
+Je me pose beaucoup cette question comme enseignant. En déléguant la programmation, on risque de se priver d'occasions d'apprendre, surtout si on accepte tout ce que l'IA propose sans chercher à comprendre. Si on reste curieux, par contre, elle peut nous faire découvrir des techniques qu'on n'aurait jamais croisées autrement. Je ne savais pas, par exemple, qu'on pouvait demander au navigateur de précharger une page dès que son lien devient visible à l'écran, avant même que la personne clique. Claude l'a activé avec une seule ligne dans la configuration d'Astro :
+
+```js
+// astro.config.mjs
+prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
+```
+
+Maintenant, je sais que ça existe, mais il va falloir que je lise sur le sujet pour comprendre son fonctionnement et ses limites, comme les ressources téléchargées pour rien. Que l'IA ait intégré une fonctionnalité à mon site ne veut pas dire que je saurais la reproduire, l'évaluer ou la corriger. Elle peut nous exposer à de nouvelles connaissances, mais l'apprentissage demande encore un effort, et c'est à nous d'avoir la curiosité d'aller plus loin.
+
+<Photo
+  src="/carnet/portfolio-sans-code/mode-lire.webp"
+  alt="La page du Carnet en mode Lire : le titre « Carnet de Matt », des filtres par section et la liste des articles, dont deux marqués « À venir »."
+  width={1600}
+  height={900}
+  caption="Le Carnet en mode Lire."
+/>
+
+## Ce qui m'a manqué : le plaisir de programmer
+
+J'adore programmer. Ce que j'aime, c'est me retrouver devant un problème, essayer différentes solutions, me tromper, puis finir par trouver celle qui fonctionne. Pendant ce projet, je me suis volontairement privé de ce plaisir : mon défi était de décrire le problème assez bien pour que Claude le résolve. Même quand je connaissais la solution, je devais résister à l'envie d'aller dans le code, et c'est là que j'ai ressenti une certaine frustration.
+
+Je trouve fascinant de voir une IA réaliser en trois jours un projet qui m'aurait probablement demandé plusieurs semaines, voire plusieurs mois, en comptant le temps d'apprentissage et d'expérimentation. En même temps, une bonne partie de ce temps aurait servi à faire quelque chose que j'aime profondément, et quand une activité nous passionne depuis des années, il y a une adaptation à faire. Je découvre une façon de créer qui m'enthousiasme énormément, tout en remettant en question une activité qui m'a longtemps procuré beaucoup de plaisir, et ces deux sentiments cohabitent très bien.
+
+## Ce que ça change dans ma classe
+
+Je ne peux pas vivre ce genre d'expérience sans me questionner sur ce que j'enseigne. Une grande partie de mes cours de conception web consiste à apprendre à réaliser techniquement une interface. J'enseigne par exemple `display: flex` pour placer deux éléments côte à côte, et `grid-template-columns: repeat(3, 1fr)` pour une grille de trois colonnes, puis on pratique et on évalue la capacité des étudiants à les reproduire. Je ne suis plus convaincu qu'il faille y consacrer autant de temps : je ne pense pas que nos futurs diplômés écriront souvent ces lignes eux-mêmes.
+
+Ils devront par contre comprendre les concepts derrière ces décisions. Pourquoi placer ces éléments côte à côte plutôt que l'un sous l'autre? Est-ce qu'une grille de trois colonnes convient à ce contenu, et comment doit-elle s'adapter à un petit écran? L'IA génère une grille sans problème, mais il faut encore savoir si c'est la bonne solution. On pourrait donc passer moins de temps à apprendre à construire une mise en page, et plus de temps à approfondir la hiérarchie visuelle, la composition, l'organisation de l'information et l'expérience utilisateur.
+
+Je ne veux pas retirer la programmation de nos cours, mais choisir les connaissances techniques essentielles pour comprendre, superviser et valider un produit numérique. Le temps gagné nous permettrait d'aller plus loin. Nous n'avons pas de cours de SEO, l'optimisation pour les moteurs de recherche, ni de GEO, qui porte sur la façon dont un contenu est trouvé et cité dans les réponses des outils d'IA générative. À quoi bon créer un excellent site si personne ne le trouve? J'aimerais aussi parler davantage de performance web, d'accessibilité, d'écoresponsabilité numérique et de sécurité, des aspects qui passent souvent au second plan parce que les étudiants doivent d'abord faire fonctionner leur site.
+
+Je trouve aussi intéressant qu'un étudiant puisse, dès sa formation, réaliser des expériences d'une complexité qui demandait auparavant des années de pratique. Par contre, générer quelque chose de complexe ne veut pas dire qu'on est compétent, alors il faudra aussi revoir notre façon d'évaluer. Comment vérifier qu'un étudiant comprend les décisions qu'il a prises, sait reconnaître un mauvais résultat et peut améliorer ce que l'IA lui propose? Ce sont des questions auxquelles nous devrons répondre ensemble.
+
+## Les limites de mon expérience
+
+J'ai réalisé ce portfolio sans écrire de code, mais avec plusieurs années d'expérience en développement web. Quand je teste une interaction ou que je demande une modification, je m'appuie sur ces connaissances, parfois sans m'en rendre compte, pour formuler mes demandes et juger le résultat. Est-ce qu'une personne qui n'a jamais fait de site aurait obtenu le même résultat? Je ne le sais pas. Il serait facile de conclure que nos étudiants n'ont plus besoin d'apprendre la programmation, puisque je n'en ai pas eu besoin ici, mais mes connaissances techniques ont influencé toute ma façon de diriger ce projet. Il faut donc trouver de nouvelles façons de développer ce jugement, sans forcément reproduire le parcours que nous avons suivi nous-mêmes.
+
+## Le prochain défi : reprendre le contrôle
+
+Pour ce portfolio, j'ai laissé beaucoup de liberté à Claude : il a choisi le framework, défini une grande partie de l'architecture et pris plusieurs décisions sur la qualité technique. Pour mon prochain projet, je veux continuer de déléguer la programmation, mais accompagner l'IA de beaucoup plus près. Je veux qu'elle respecte mes standards, mes conventions et toutes ces petites choses auxquelles je tiens depuis des années, dans un environnement que je connais, pour pouvoir reprendre le contrôle si j'en ai besoin. Comme je l'écrivais dans mon article précédent, peu importe la quantité de code que j'ai écrite moi-même, je reste imputable de ce que je livre.
+
+Avec le site de TIM, je programmais et l'IA m'assistait. Avec mon portfolio, l'IA programmait et je dirigeais. Pour le prochain, j'aimerais trouver un équilibre entre les deux, en utilisant davantage mon expertise technique pour encadrer le travail de l'IA. J'ai encore beaucoup de plaisir à créer pour le Web, c'est ma façon de le faire qui change.
