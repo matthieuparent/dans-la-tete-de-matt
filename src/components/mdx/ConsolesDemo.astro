@@ -1,0 +1,148 @@
+---
+/**
+ * Démo d'article : les points passent d'une PS5 à une Switch 2 (et retour).
+ * Canvas 2D, même constructeur et même morph (retard aléatoire par point) que la page d'accueil.
+ * Sans JS : la PS5 en SVG statique.
+ */
+import { buildConsole } from '../../scripts/dots/consoles';
+import { shapeToSvg } from '../../scripts/dots/shapes';
+
+interface Props {
+  caption?: string;
+}
+const { caption } = Astro.props;
+const fallback = shapeToSvg(buildConsole('ps5', 0.75), 'Une PS5 debout, dessinée en points');
+---
+
+<figure class="demo demo--consoles" data-consoles-demo>
+  <div class="demo__frame">
+    <canvas class="demo__canvas" width="896" height="460" role="img" aria-label="Démo : des points qui forment une PS5, puis une Switch 2"></canvas>
+    <div class="demo__fallback" set:html={fallback} />
+    <span class="demo__tag">Démo interactive</span>
+  </div>
+  <div class="demo__controls" role="group" aria-label="Console affichée">
+    <button type="button" class="button button--ghost" data-console="ps5" aria-pressed="true">PS5</button>
+    <button type="button" class="button button--ghost" data-console="switch2" aria-pressed="false">Switch 2</button>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  import { buildConsole, type ConsoleId } from '../../scripts/dots/consoles';
+  import { depthAlpha, depthSize, packShape, PIVOT_X, PIVOT_Y, project, rng, type PackedShape } from '../../scripts/dots/shapes';
+
+  const COUNT = 1800;
+  const DURATION = 1600;
+  const MAX_DELAY = 0.25;
+  const AUTO_EVERY = 4200;
+
+  function mountDemo(fig: HTMLElement): void {
+    const canvas = fig.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    fig.classList.add('is-live');
+    const buttons = [...fig.querySelectorAll<HTMLButtonElement>('[data-console]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const shapes: Record<ConsoleId, PackedShape> = {
+      ps5: packShape(buildConsole('ps5', COUNT / 1500), COUNT),
+      switch2: packShape(buildConsole('switch2', COUNT / 1500), COUNT),
+    };
+    const R = rng(31);
+    const delay = Float32Array.from({ length: COUNT }, () => R() * MAX_DELAY);
+    const swirl = Float32Array.from({ length: COUNT * 2 }, () => (R() * 2 - 1) * 60);
+
+    let from = shapes.ps5;
+    let to = shapes.ps5;
+    let current: ConsoleId = 'ps5';
+    let start = 0;
+    let auto = !reduce;
+    let visible = false;
+    let raf = 0;
+    let lastSwitch = performance.now();
+
+    const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+    const show = (id: ConsoleId): void => {
+      if (id === current) return;
+      current = id;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.console === id)));
+      from = to;
+      to = shapes[id];
+      start = performance.now();
+      lastSwitch = start;
+      if (reduce) from = to;
+      schedule();
+    };
+
+    const draw = (now: number): void => {
+      raf = 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
+      if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const p = reduce ? 1 : Math.min(1, (now - start) / DURATION);
+      const yaw = reduce ? -0.3 : -0.3 + Math.sin(now / 2600) * 0.22;
+      const k = (h / 708) * 0.92;
+      const pts: Array<[number, number, number, number, number, number]> = [];
+      for (let i = 0; i < COUNT; i++) {
+        const o = i * 3;
+        const local = Math.min(1, Math.max(0, (p - delay[i]!) / (1 - MAX_DELAY)));
+        const e = ease(local);
+        const lift = Math.sin(local * Math.PI);
+        const x = from.pos[o]! + (to.pos[o]! - from.pos[o]!) * e + swirl[i * 2]! * lift;
+        const y = from.pos[o + 1]! + (to.pos[o + 1]! - from.pos[o + 1]!) * e + swirl[i * 2 + 1]! * lift;
+        const z = from.pos[o + 2]! + (to.pos[o + 2]! - from.pos[o + 2]!) * e;
+        const r = from.meta[o]! + (to.meta[o]! - from.meta[o]!) * e;
+        const a = from.meta[o + 1]! + (to.meta[o + 1]! - from.meta[o + 1]!) * e;
+        const acc = e < 0.5 ? from.meta[o + 2]! : to.meta[o + 2]!;
+        if (acc === 1) {
+          pts.push([x, y, 1e6, 0.5, r, -1]);
+        } else {
+          const [px, py, pz, dn] = project(x, y, z, 0.08, yaw);
+          pts.push([px, py, pz, dn, r, a]);
+        }
+      }
+      pts.sort((a, b) => a[2] - b[2]);
+      for (const [x, y, , dn, r, a] of pts) {
+        const accent = a < 0;
+        ctx.fillStyle = accent ? '#D4E35A' : '#E9E5DA';
+        ctx.globalAlpha = accent ? 0.95 : Math.min(1, 0.85 * a * depthAlpha(dn));
+        ctx.beginPath();
+        ctx.arc(w / 2 + (x - PIVOT_X) * k, h / 2 + (y - PIVOT_Y) * k, Math.max(0.5, r * depthSize(dn) * k * 1.1), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (auto && visible && now - lastSwitch > AUTO_EVERY) show(current === 'ps5' ? 'switch2' : 'ps5');
+      if (!reduce && visible) schedule();
+    };
+    const schedule = (): void => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        auto = false;
+        show(b.dataset.console as ConsoleId);
+      }),
+    );
+    new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      if (visible) {
+        lastSwitch = performance.now();
+        schedule();
+      }
+    }).observe(canvas);
+    new ResizeObserver(schedule).observe(canvas);
+    schedule();
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-consoles-demo]:not(.is-live)').forEach(mountDemo);
+  });
+</script>

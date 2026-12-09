@@ -1148,6 +1148,9 @@
   .demo.is-live .demo__canvas { display: block; }
   .demo.is-live .demo__fallback { display: none; }
   .demo__fallback { width: 60%; margin: 0 auto; }
+  .demo__fallback svg { display: block; width: 100%; height: auto; }
+  .demo--consoles .demo__controls { gap: 12px; }
+  .demo--consoles .button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
   .demo__tag { position: absolute; left: 20px; top: 16px; font-size: 13px; background: var(--hl); color: var(--ink); padding: 2px 8px; font-weight: 600; }
   .demo__controls { display: flex; gap: 12px 40px; flex-wrap: wrap; }
   .demo__controls label { display: flex; gap: 12px; align-items: center; font-size: 14px; font-weight: 500; min-height: 44px; }

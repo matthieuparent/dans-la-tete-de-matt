@@ -39,7 +39,7 @@ export interface Nucleus {
 }
 
 export interface RawShape {
-  readonly id: ShapeId | 'lines';
+  readonly id: ShapeId | 'lines' | 'ps5' | 'switch2';
   /** Points indispensables (centres, halos, contours) : jamais retirés au sous-échantillonnage. */
   readonly key: number[];
   /** Points de remplissage : sous-échantillonnables. */
@@ -96,7 +96,7 @@ export function rng(seed: number): Rng {
 /* Constructeur                                                        */
 /* ------------------------------------------------------------------ */
 
-class ShapeBuilder {
+export class ShapeBuilder {
   readonly key: number[] = [];
   readonly fill: number[] = [];
   readonly labels: ShapeLabel[] = [];
