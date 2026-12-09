@@ -1,0 +1,23 @@
+---
+/**
+ * Ancienne adresse de « Une manette pour ralentir » (article renommé le jour de sa publication).
+ * Le site est servi en statique par Apache : une page de redirection remplace un 301 serveur.
+ */
+const to = '/carnet/recharge/une-manette-pour-ralentir';
+const canonical = new URL(to, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <title>Une manette pour ralentir</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <script is:inline define:vars={{ to }}>location.replace(to);</script>
+  </head>
+  <body>
+    <p>Cet article a déménagé : <a href={to}>Une manette pour ralentir</a>.</p>
+  </body>
+</html>
